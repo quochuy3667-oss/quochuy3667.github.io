@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Studio — Tối giản</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #131313;
+      --line: rgba(255,255,255,0.07);
+      --text: #e8e4dd;
+      --muted: rgba(232,228,221,0.35);
+      --accent: #c9b48a;
+      --accent-dim: rgba(201,180,138,0.12);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      overflow: hidden;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Ambient glow */
+    .glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,180,138,0.06) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: pulse 8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+      50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+    }
+
+    /* Grid lines */
+    .grid-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .grid-lines span {
+      border-right: 1px solid var(--line);
+    }
+
+    /* Layout */
+    .page {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 36px 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      animation: fadeUp 1s ease both;
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .header-right {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-align: right;
+      line-height: 2;
+    }
+
+    /* Center */
+    .center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--accent);
+      animation: fadeUp 1s 0.2s ease both;
+      opacity: 0;
+    }
+
+    .headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 300;
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      animation: fadeUp 1s 0.35s ease both;
+      opacity: 0;
+    }
+
+    .headline em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .sub {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      max-width: 300px;
+      line-height: 2;
+      animation: fadeUp 1s 0.5s ease both;
+      opacity: 0;
+    }
+
+    /* Button */
+    .btn-wrap {
+      animation: fadeUp 1s 0.7s ease both;
+      opacity: 0;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 40px;
+      background: transparent;
+      border: 1px solid rgba(201,180,138,0.3);
+      color: var(--accent);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      cursor: pointer;
+      overflow: hidden;
+      transition: color 0.4s ease, border-color 0.4s ease;
+      text-decoration: none;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: translateX(-101%);
+      transition: transform 0.45s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+
+    .btn:hover::before { transform: translateX(0); }
+    .btn:hover { color: #0d0d0d; border-color: var(--accent); }
+
+    .btn span { position: relative; z-index: 1; }
+
+    .btn-arrow {
+      position: relative;
+      z-index: 1;
+      width: 16px;
+      height: 1px;
+      background: currentColor;
+      transition: width 0.3s ease;
+    }
+
+    .btn-arrow::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 6px;
+      height: 6px;
+      border-right: 1px solid currentColor;
+      border-top: 1px solid currentColor;
+      transform: rotate(45deg);
+    }
+
+    .btn:hover .btn-arrow { width: 24px; }
+
+    /* Footer */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      animation: fadeUp 1s 0.9s ease both;
+      opacity: 0;
+    }
+
+    .footer-left {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      line-height: 2.2;
+    }
+
+    .footer-right {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+    }
+
+    /* Dividers */
+    .h-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+      animation: fadeUp 1s 0.15s ease both;
+      opacity: 0;
+      margin: 0 auto;
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Corner marks */
+    .corner {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      opacity: 0.2;
+    }
+    .corner.tl { top: 20px; left: 20px; border-top: 1px solid var(--accent); border-left: 1px solid var(--accent); }
+    .corner.tr { top: 20px; right: 20px; border-top: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+    .corner.bl { bottom: 20px; left: 20px; border-bottom: 1px solid var(--accent); border-left: 1px solid var(--accent); }
+    .corner.br { bottom: 20px; right: 20px; border-bottom: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+  </style>
+</head>
+<body>
+
+  <div class="glow"></div>
+
+  <div class="grid-lines">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+
+  <div class="page">
+    <header>
+      <div class="logo">Studio VII</div>
+      <div class="header-right">
+        <div>2026 — Hà Nội</div>
+        <div>Tối Giản · Hiện Đại</div>
+      </div>
+    </header>
+
+    <div class="center">
+      <div class="eyebrow">Khám phá · Trải nghiệm · Sáng tạo</div>
+
+      <div class="headline">
+        Nghệ thuật<br/>
+        của <em>sự</em><br/>
+        tối giản
+      </div>
+
+      <span class="h-line"></span>
+
+      <p class="sub">Không gian số được thiết kế với triết lý ít hơn là nhiều hơn — nơi mỗi chi tiết đều có ý nghĩa.</p>
+
+      <div class="btn-wrap">
+        <a href="page2.html" class="btn">
+          <span>Khám phá ngay</span>
+          <span class="btn-arrow"></span>
+        </a>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-left">
+        <div>HTML5 · CSS3 · Vanilla JS</div>
+        <div>Thiết kế tối giản hiện đại</div>
+      </div>
+      <div class="footer-right">v 1.0.0</div>
+    </footer>
+  </div>
+
+</body>
+</html>
